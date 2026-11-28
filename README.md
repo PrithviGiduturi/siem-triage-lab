@@ -1,32 +1,22 @@
-# Wazuh Docker Image Builder
+# Wazuh SIEM & Automated Alert Triage Lab
 
-The creation of the images for the Wazuh stack deployment in Docker is done with the build-images.yml script
+## What This Project Does
+I built this lab to simulate how a small security team or startup monitors its servers and handles security alerts without getting buried in noise. 
 
-To execute the process, the following must be executed in the root of the wazuh-docker repository:
+Instead of manually clicking through a dashboard to find important alerts, I set up a containerized **Wazuh SIEM** stack locally using Docker and wrote a **Python script** (`triage_alerts.py`) that connects to the SIEM's API, filters out low-priority noise, and prints a clean summary of only Medium, High, and Critical alerts.
 
-```
-$ build-docker-images/build-images.sh
-```
+## How It Works
+1. **The SIEM Stack (Docker):** Runs Wazuh Manager, Wazuh Indexer (OpenSearch), and Wazuh Dashboard in isolated Docker containers with self-signed TLS certificates.
+2. **Host Auditing:** Automatically scans the Linux environment against **CIS Benchmarks** (checking things like SSH configuration permissions, SHA-512 password hashing, and `cron`/`at` access restrictions).
+3. **Python Triage Script:** Sends a query to the Wazuh Indexer API (`https://localhost:9200`), pulls the most recent alerts with a severity level of **7 or higher**, and formats them into a readable report with rule IDs, timestamps, hostnames, and MITRE ATT&CK tactics when available.
 
-This script initializes the environment variables needed to build each of the images.
+## Tech Used
+* **SIEM:** Wazuh (Manager, Indexer, Dashboard)
+* **Containers:** Docker & Docker Compose
+* **Automation:** Python 3 (`requests` library) & OpenSearch REST API
 
-The script allows you to build images from other versions of Wazuh, to do this you must use the -v or --version argument:
-
-```
-$ build-docker-images/build-images.sh -v 4.9.2
-```
-
-To get all the available script options use the -h or --help option:
-
-```
-$ build-docker-images/build-images.sh -h
-
-Usage: build-docker-images/build-images.sh [OPTIONS]
-
-    -d, --dev <ref>              [Optional] Set the development stage you want to build, example rc1 or beta1, not used by default.
-    -f, --filebeat-module <ref>  [Optional] Set Filebeat module version. By default 0.4.
-    -r, --revision <rev>         [Optional] Package revision. By default 1
-    -v, --version <ver>          [Optional] Set the Wazuh version should be builded. By default, 4.9.2.
-    -h, --help                   Show this help.
-
-```
+## How to Run It
+1. Spin up the Wazuh single-node Docker stack.
+2. Install the required Python library:
+   ```bash
+   pip3 install requests
